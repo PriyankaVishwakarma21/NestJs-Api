@@ -1,8 +1,16 @@
 import { Injectable } from '@nestjs/common';
-import { UserDto } from './dto/user.dto';
+import { UserDto } from '../models/dto/user.dto';
+import { InjectModel } from '@nestjs/mongoose';
+import { User, UserSchema } from 'src/models/user.model';
+import { RegisterDto } from 'src/models/dto/register.dto';
+import { Model } from 'mongoose';
 
 @Injectable()
 export class UserService {
+
+
+    constructor(@InjectModel(User.name) private userModel: Model<User>) {}
+
     private users: any = [
         {
             id: 1,
@@ -21,14 +29,14 @@ export class UserService {
     getUser(id: number) {
         const user = this.users.find((user) => user.id === id);
 
-        if(!user){
+        if (!user) {
             throw new Error("User not Found");
         }
 
         return user;
     }
 
-    addUser(user:UserDto){
+    addUser(user: UserDto) {
         const id = Date.now();
         this.users.push({
             id: id,
@@ -36,5 +44,18 @@ export class UserService {
         })
 
         return this.getUser(id);
+    }
+
+    getHello(): string {
+        return 'hello';
+    }
+
+    async create(registerDto: RegisterDto): Promise<User> {
+        const createUser = new this.userModel(registerDto);
+        return await createUser.save();
+    }
+
+    async getUserByEmail(email: string) {
+        return await this.userModel.findOne({ email });
     }
 }
